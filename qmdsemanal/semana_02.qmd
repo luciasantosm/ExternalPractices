@@ -206,7 +206,7 @@ Finally I started the analysis following the instructions in the [Visium HD Spac
 Also looked [file formats](https://www.10xgenomics.com/support/software/space-ranger/latest/analysis/inputs/segmentation-inputs#overview) and [commands](https://www.10xgenomics.com/support/software/space-ranger/latest/analysis/running-pipelines/command-line-arguments#spaceranger-segment).
 
 ````{bash}
-srun --nodes=1 --ntasks-per-node=1 --mem=15G --time=02:00:00 --pty bash -i
+srun --nodes=1 --ntasks-per-node=1 --mem=32G --time=02:00:00 --pty bash -i
 
 rsync -avx /home/luciasm/CNIO/TMA_3_4/ lsantos@cluster1.cnio.es:/storage/scratch01/groups/ce/BLCA_Spatial/TMA_3_4/
 ````
@@ -370,7 +370,7 @@ JOB IDs:
 No gui, so I installed the normal version of cellpose. 
 
 ````{bash}
-srun -p gpu --nodes=1 --ntasks-per-node=1 -c 4 --mem=30G --time=02:00:00 --gres=gpu:A100:1 --pty bash -i
+srun -p gpu --nodes=1 --ntasks-per-node=1 -c 4 --mem=120G --time=02:00:00 --gres=gpu:A100:1 --pty bash -i
 ````
 
 I think I will have to run Run_Cellpose.py (*/storage/scratch01/users/lsantos/Cellpose_TMA*) because there are no resources to run the srun with gpu

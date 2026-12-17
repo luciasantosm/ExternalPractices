@@ -2,29 +2,12 @@ import pandas as pd
 import tifffile as tiff
 import os
 
-# SpaceRanger_path = "" #Create a SpaceRanger folder with all the jobs runned, the name of the job must contain the name of its original image.
-
-
-def pair_parquet_image(SpaceRanger_path, images_path):
-    """
-    Función que empareje cada .parquet con su imagen correspondiente. Lo que hace es detectar el nombre de la imagen en el nombre del folder de SpaceRanger. 
-    Cuando comprueba que son el mismo, extrae el path del .parquet y el path de la imagen y los devuelve en un diccionario.
-    """
-    pair_parquet_image_dic = {} #Diccionario que va a contener los pares de .parquet y .tiff en función de la muestra
-    for image_name in os.listdir(images_path):
-        for folder in os.listdir(SpaceRanger_path): 
-            #Mira los nombres de cada uno de los resultados de SpaceRanger y comprueba si contiene el nombre de la imagen original
-            if image_name in folder:
-                parquet_path = os.path.join(SpaceRanger_path, folder, "outs/binned_outputs/square_002um/spatial/tissue_positions.parquet")
-                image_path = os.path.join(images_path, image_name)
-                pair_parquet_image_dic[image_name] = (parquet_path, image_path) 
-    return pair_parquet_image_dic
 
 def crop_tissue_tiff(parquet_path, image_path, output_path):
     """
-    La función recorta la imagen original en función de las coordenadas exactas de los spots que están dentro del tejido.
-    Para ello, primero lee el .parquet que contiene las coordenadas y filtra aquellos que están dentro del tejido. 
-    Después, extrae las coordenadas mínimas y máximas de los spots dentro del tejido y recorta la imagen original en función de esas coordenadas.
+    The function crops the original image based on the exact coordinates of the spots that are within the tissue.
+    To do this, it first reads the .parquet file containing the coordinates and filters those that are within the tissue.
+    Then, it extracts the minimum and maximum coordinates of the spots within the tissue and crops the original image based on those coordinates.
 
     Inputs:
     -----------
@@ -59,31 +42,11 @@ def crop_tissue_tiff(parquet_path, image_path, output_path):
 
     tiff.imwrite(output_path, crop_image)
 
-def main(SpaceRanger_path, images_path, output_path):
-    """
-    Main function to pair .parquet files with their corresponding tissue images and crop the images based on the coordinates from the .parquet files.
 
-    Inputs: 
-    -----------
-    SpaceRanger_path: str
-        Path to the SpaceRanger output directory containing the binned outputs.
-    images_path: str
-        Path to the directory containing the original tissue images (TIFF format).
-    output_path: str
-        Path where the cropped images will be saved (TIFF format).
+# Execution module
 
-    """
-
-    paired_dic = pair_parquet_image(SpaceRanger_path, images_path) #Apply the function to pair the .parquet and .tiff files
-    for image_name, (parquet_path, image_path) in paired_dic.items():
-        # Crop the tissue image based on the coordinates from the parquet file which path is extracted from paired dictionary
-        output_image_path = os.path.join(output_path, f"{image_name}_crop")
-        crop_tissue_tiff(parquet_path, image_path, output_image_path)
-
-
-
-parquet_path = "/home/luciasm/CNIO/TMA_1_2/tissue_positions_TMA_1_2.parquet"
-image_path = "/home/luciasm/CNIO/TMA_1_2/AL-7332_99-6323-3_1_BOO-2657-12_2.ome.tif"
-output_image_path = "/home/luciasm/CNIO/TMA_1_2/AL-7332_99-6323-3_1_BOO-2657-12_2_crop.ome.tif"  
+parquet_path = "/home/luciasm/CNIO/TMA_15_16/tissue_positions.parquet"
+image_path = "/home/luciasm/CNIO/TMA_15_16/AL-7332_99B-1457-23F_15_20B-03630_16.ome.tif"
+output_image_path = "/home/luciasm/CNIO/TMA_15_16/AL-7332_99B-1457-23F_15_20B-03630_16_crop.ome.tif"  
 
 crop_tissue_tiff(parquet_path, image_path, output_image_path)
