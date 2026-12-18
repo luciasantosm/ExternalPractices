@@ -1,43 +1,35 @@
 /**
  * This script provides a general template for nucleus detection using StarDist in QuPath.
- * This example assumes you have an RGB color image, e.g. a brightfield H&E slide.
+ * The script is designed for use with a brightfield H&E slide.
  * 
- * If you use this in published work, please remember to cite *both*:
+ * It is based on the following references:
  *  - the original StarDist paper (https://doi.org/10.48550/arXiv.1806.03535)
  *  - the original QuPath paper (https://doi.org/10.1038/s41598-017-17204-5)
  *  
- * There are lots of options to customize the detection - this script shows some 
- * of the main ones. Check out other scripts and the QuPath docs for more info.
  */
 
 import qupath.ext.stardist.StarDist2D
 import qupath.lib.scripting.QP
- 
-// IMPORTANT! Replace this with the path to your StarDist model
-// that takes 3 channel RGB as input (e.g. he_heavy_augment.pb)
-// You can find some at https://github.com/qupath/models
-// (Check credit & reuse info before downloading)
 
-def modelPath = "C:/Users/lucia/Desktop/STARDIST/he_heavy_augment.pb"
+// This model takes 3 channel RGB as input
+def modelPath = "C:path_to_the_model/he_heavy_augment.pb" // Replace with your StarDist model path
 
 
-// Customize how the StarDist detection should be applied
-// Here some reasonable default options are specified
-
+// Create a StarDist2D object with the specified parameters
 def stardist = StarDist2D
     .builder(modelPath)
     .normalizePercentiles(0.1, 99.9) // Percentile normalization
     .threshold(0.25)              // Probability (detection) threshold
     .pixelSize(0.5)              // Resolution for detection
-    .cellExpansion(5)            // Expand nuclei to approximate cell boundaries ¿um?
     .measureShape()              // Add shape measurements
     .measureIntensity()          // Add nucleus measurements
     .build()
 	 
 // Define which objects will be used as the 'parents' for detection
-// Use QP.getAnnotationObjects() if you want to use all annotations, rather than selected objects
 
-def pathObjects = QP.getSelectedObjects()
+
+// First, I draw a square ROI around the area of interest and then select it before running the script. 
+def pathObjects = QP.getSelectedObjects() // In this case, we will use the selected objects in QuPath as the parent objects
  
 // Run detection for the selected objects
 def imageData = QP.getCurrentImageData()
