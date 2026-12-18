@@ -205,9 +205,19 @@ One of the likely reasons for cells being missed or wrongly detected is the stai
 ├── pictures/
 │   └── workflow_tool.png
 ├── scripts/
+│   ├── clean_geojson.py
 │   ├── crop_tissue.py
-│   └── clean_geojson.py
-|   └── Run_Cellpose.py
+|   ├── stain_norm.py
+|   ├── Run_Cellpose.py
+|   └── StarDist
+|       ├── extract_coord.groovy
+|       ├── save_image_coord.groovy
+|       ├── nucleus_segmentation.groovy
+|       ├── he_heavy_augment.pb
+|       ├── filter_area.groovy
+|       ├── cell_expansion_tile.groovy
+|       ├── clean_muscle_areas.groovy
+|       └── tile_muscle_class.groovy
 └── ...
 ```
 
