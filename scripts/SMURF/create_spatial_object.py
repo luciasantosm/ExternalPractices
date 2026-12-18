@@ -35,10 +35,6 @@ so.segmentation_final = array_mask # Assing the segmented mask in array format t
 
 so.generate_cell_spots_information() # Generate the information that links the cells in the mask to the spots
 
-adata = sc.read_h5ad(save_path + 'adata_filtered.h5ad') # Load the filtered expression data (AnnData object)
-
-su.nuclei_rna(adata, so) # Assign RNA expression to the nuclei using the spatial object
-
 # Save the spatial object 
 with open(save_path + 'so.pkl', 'wb') as f:
     pickle.dump(so, f, protocol=pickle.HIGHEST_PROTOCOL)

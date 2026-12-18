@@ -1,38 +1,41 @@
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
 import scanpy as sc
-import anndata
 import smurf as su
 import pickle
 import copy
 import gzip
-import os
-import tifffile as tiff
 
-data_path = '/storage/scratch01/groups/ce/BLCA_Spatial/TMA_3_4/TMA_3_4_SRtest/'
-save_path = '/storage/scratch01/groups/ce/BLCA_Spatial/SMURF/TMA_3_4_s/'
+"""
+Note: This script is adapted specifically to work with Space Ranger output segmentation.
+Modify the paths according to the custom segmentation mask you are using.
+"""
 
-with open(save_path + 'so_3_4.pkl', 'rb') as file:
-    so_3_4 = pickle.load(file)
+data_path = 'path_to_SpaceRanger_output_dir'
+save_path = 'path_to_results_dir'
 
+# Load the spatial object (so) saved by the script create_spatial_object.py
+with open(save_path + 'so.pkl', 'rb') as file:
+    so = pickle.load(file)
+
+# Read the 2 µm binned expression matrix into an AnnData object
+# Resolution can be changed according to your main objective
 adata = sc.read_10x_mtx(data_path +'outs/binned_outputs/square_002um/filtered_feature_bc_matrix')
-adata = copy.deepcopy(adata[so_3_4.df[so_3_4.df.in_tissue == 1]['barcode']])
-adata.obs    
+adata = copy.deepcopy(adata[so.df[so.df.in_tissue == 1]['barcode']]) # Keep only the bins (barcodes) that are in tissue
 
-sc.pp.filter_genes(adata, min_counts=1000)
+sc.pp.filter_genes(adata, min_counts=1000) # Remove genes with fewer than 1000 total count
 
-su.nuclei_rna(adata,so_3_4)
-adata_sc = copy.deepcopy(so_3_4.final_nuclei)
-adata_sc
+su.nuclei_rna(adata,so) # Assign the RNA expression of the bins to the segmented nuclei
+adata_sc = copy.deepcopy(so.final_nuclei)
 
-sc.pp.filter_cells(adata_sc, min_counts=5) 
+sc.pp.filter_cells(adata_sc, min_counts=5) # Remove nuclei with fewer than 5 total counts
 adata_raw = copy.deepcopy(adata_sc)
 
-adata_sc = su.singlecellanalysis(adata_sc,resolution=1) #estaba en 2, pero lo bajo para hacer una prueba inicial
+# Single-cell analysis of the nuclei data (clustering at the given resolution)
+adata_sc = su.singlecellanalysis(adata_sc, resolution=1) 
 
-su.itering_arragement(adata_sc, adata_raw, adata, so_3_4, resolution=1, save_folder = save_path, show = True, keep_previous = False)
+# Iterative arrangement of the results; saves its outputs in save_folder
+su.itering_arragement(adata_sc, adata_raw, adata, so, resolution=1, save_folder = save_path, show = True, keep_previous = False)
 
+# Load the results of the iterative arrangement
 adatas_final = sc.read_h5ad(save_path +'adatas.h5ad')
 
 with open(save_path +'cells_final.pkl', 'rb') as file:
@@ -41,13 +44,25 @@ with open(save_path +'cells_final.pkl', 'rb') as file:
 with open(save_path +'weights_record.pkl', 'rb') as file:
     weights_record = pickle.load(file)
 
+# Prepare the data structures used afterwards (limited to 6000 cells at most)
 (pct_toml_dic, spots_X_dic, celltypes_dic, cells_X_plus_dic, nonzero_indices_dic, nonzero_indices_toml, cells_before_ml, cells_before_ml_x, groups_combined, spots_id_dic, spots_id_dic_prop) = su.make_preparation(cells_final, so_3_4, adatas_final, adata, weights_record, maximum_cells=6000)
 
 
 def save_compressed_pickle(data, filename):
+    """
+    Save any Python object as a gzip-compressed pickle file.
+    
+    Inputs:
+        data: object to save.
+        filename (str): path of the output file (.pkl.gz).
+    
+    Outputs:
+        None: the result is the file written to disk.
+    """
     with gzip.GzipFile(filename, 'wb') as f:
         pickle.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
 
+# Save the prepared data
 save_compressed_pickle(spots_X_dic, save_path + "spots_X_dic.pkl.gz")
 save_compressed_pickle(celltypes_dic, save_path + "celltypes_dic.pkl.gz")
 save_compressed_pickle(nonzero_indices_dic, save_path + "nonzero_indices_dic.pkl.gz")
@@ -60,6 +75,7 @@ save_compressed_pickle(spots_id_dic, save_path + "spots_id_dic.pkl.gz")
 save_compressed_pickle(spots_id_dic_prop, save_path + "spots_id_dic_prop.pkl.gz")
 save_compressed_pickle(pct_toml_dic, save_path + 'pct_toml_dic.pkl.gz')
 
-adata.write(save_path + 'adata_filtered.h5ad')
-with open(save_path + 'so_3_4.pkl', 'wb') as f:
-    pickle.dump(so_3_4, f)
+adata.write(save_path + 'adata_filtered.h5ad') # Save the filtered AnnData object
+
+with open(save_path + 'so.pkl', 'wb') as f:
+    pickle.dump(so, f)
