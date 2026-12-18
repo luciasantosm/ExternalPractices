@@ -118,7 +118,7 @@ spaceranger count \
 ![CellVit++ workflow](/pictures/workflow_cellvit.png/)
 
 >[!NOTE]
->I did not generate this mask, it was provided by another group. 
+>I did not generate this segmented mask, it was provided by another group. 
 
 To test CellViT++ we used a Geojson that had already been generated, but it had to be processed to meet the input requirements of Space Ranger. The file must be a `FeatureCollection` made of **polygons**, whereas the CellViT++ mask was segmented as **points and multipoints**.
 
