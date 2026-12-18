@@ -150,7 +150,7 @@ To facilitate the pathologist the task of segmentating the exact area of the tra
 3. Align the cropped image with CytAssist again in Loupe Browser. This new alignment is the one used in the following runs.
 
 >[!NOTE]
->**From this point on, every analysis uses the cropped image.**
+>**From this point on, every analysis was ran with the cropped image.**
 
 ### 3.5. [Cellpose](https://github.com/MouseLand/cellpose)
 
