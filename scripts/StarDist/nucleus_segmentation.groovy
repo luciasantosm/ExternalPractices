@@ -12,7 +12,7 @@ import qupath.ext.stardist.StarDist2D
 import qupath.lib.scripting.QP
 
 // This model takes 3 channel RGB as input
-def modelPath = "C:path_to_the_model/he_heavy_augment.pb" // Replace with your StarDist model path
+def modelPath = "/scripts/StarDist/he_heavy_augment.pb" // Replace with your StarDist model path
 
 
 // Create a StarDist2D object with the specified parameters

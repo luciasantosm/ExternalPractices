@@ -1,17 +1,19 @@
+// This script removes all nuclei that intersect with the annotated muscle areas. 
+// It is intended to be run after the nuclei detection step, and it assumes that all annotations in the image are muscle areas.
 
-// Todas las anotaciones son músculo
-def muscle = getAnnotationObjects() 
+def muscle = getAnnotationObjects() //Change this if you want to select another object type 
 
-// Unir todas las anotaciones en una sola geometría (más rápido y evita duplicados)
+// Join all muscle annotations into a single geometry to reduce time complexity 
 def muscleGeom = muscle.collect { it.getROI().getGeometry() }
                        .inject { a, b -> a.union(b) }
 
+// Check if there are any muscle annotations
 if (muscleGeom == null) {
-    println "No hay anotaciones"
+    println "There are no muscle annotations in the image."
     return
 }
 
-// Núcleos cuya geometría intersecta con el músculo
+// Nuclei that intersect with the muscle areas will be removed
 def toClean = getDetectionObjects().findAll { det ->
     det.getROI().getGeometry().intersects(muscleGeom)
 }
@@ -19,5 +21,5 @@ def toClean = getDetectionObjects().findAll { det ->
 removeObjects(toClean, false)
 fireHierarchyUpdate()
 
-println "Núcleos eliminados: ${toClean.size()}"
+println "Removed nuclei: ${toClean.size()}"
 	
