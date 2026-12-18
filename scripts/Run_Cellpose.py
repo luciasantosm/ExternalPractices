@@ -8,11 +8,11 @@ os.makedirs(out_dir, exist_ok=True)
 
 io.logger_setup() # run this to get printing of progress
 
-#Check if colab notebook instance has GPU access
+#Check if there is GPU access
 if core.use_gpu()==False:
   raise ImportError("No GPU access, change your runtime")
 
-model = models.CellposeModel(gpu=True)
+model = models.CellposeModel(gpu=True) 
 
 img = io.imread("image_path") # Replace with your image path
 
@@ -55,15 +55,17 @@ The default is 0, which means the entire image is normalized together.
 You may want to change this to 100-200 pixels if you have very inhomogeneous brightness across your image.
 """
 
+# Run Cellpose
 masks, flows, styles = model.eval(img_selected_channels, batch_size=32, flow_threshold=flow_threshold, cellprob_threshold=cellprob_threshold,
                                   normalize={"tile_norm_blocksize": tile_norm_blocksize})
 
+# Save the masks as a .tif and .npy file
 masks_path = out_dir + 'masks_cellpose.tif'
 io.imsave(masks_path, masks.astype(np.uint32))
 np.save(out_dir + 'masks_cellpose.npy', masks.astype(np.uint32))
 print('Masks saved in', masks_path, flush=True)
 
-
+# Plotting the segmentation results
 try:
     fig = plt.figure(figsize=(12, 5))
     plot.show_segmentation(fig, img_selected_channels, masks, flows[0])
