@@ -1,3 +1,6 @@
+// This script expands the detected nuclei into cells, and clip...
+// FIXME
+
 import qupath.lib.objects.CellTools
 import qupath.lib.objects.PathObjects
 import qupath.lib.roi.GeometryTools
@@ -5,12 +8,13 @@ import org.locationtech.jts.index.strtree.STRtree
 import org.locationtech.jts.geom.util.PolygonExtracter
 import org.locationtech.jts.operation.union.UnaryUnionOp
 
-// ---------------- PARAMETROS ----------------
-setPixelSizeMicrons(0.5, 0.5)
+// ----PARAMETERS----
+setPixelSizeMicrons(0.5, 0.5) // Replace the pixel size according to your image
 
 double expansionMicrons = 8.0
 String clipMode = "union_tiles"   // "own_tile" o "union_tiles"
-// --------------------------------------------
+// - "own_tile": 
+// - "union_tiles": 
 
 def cal = getCurrentServer().getPixelCalibration()
 double expansionPixels = cal.hasPixelSizeMicrons() ? expansionMicrons / cal.getAveragedPixelSizeMicrons() : expansionMicrons
